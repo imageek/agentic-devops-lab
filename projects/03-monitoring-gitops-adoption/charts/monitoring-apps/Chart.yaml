@@ -1,0 +1,6 @@
+---
+apiVersion: v2
+name: monitoring-apps
+description: App-of-apps for the monitoring stack, rendered once per environment
+type: application
+version: 0.1.0

@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: {{ .Release.Namespace }}
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: {{ .Values.charts.kubePrometheusStack }}
+      helm:
+        releaseName: kube-prometheus-stack
+        valueFiles:
+          {{- include "monitoring-apps.valueFiles" (dict "root" . "app" "kube-prometheus-stack") | nindent 10 }}
+    {{- include "monitoring-apps.valuesSource" . | nindent 4 }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  # The operator's admission-webhook Job writes caBundle after install. Without
+  # this, selfHeal would put the empty value back and break the webhook.
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions:
+        - .webhooks[]?.clientConfig.caBundle
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jqPathExpressions:
+        - .webhooks[]?.clientConfig.caBundle
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The Prometheus CRDs are too big for the last-applied annotation that
+      # client-side apply writes.
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

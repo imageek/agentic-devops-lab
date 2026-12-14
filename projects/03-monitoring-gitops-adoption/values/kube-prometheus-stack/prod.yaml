@@ -1,0 +1,27 @@
+---
+# kube-prometheus-stack, prod (kind-multi): data kept on PVCs.
+# `standard` is kind's local-path StorageClass. It doesn't enforce the PVC
+# size, so retentionSize is what actually caps Prometheus's disk use.
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: 9GB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: standard
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: standard
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 1Gi
