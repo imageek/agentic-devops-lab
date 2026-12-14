@@ -31,3 +31,13 @@ assert_jq() {
     return 1
   }
 }
+
+# assert_equal ACTUAL EXPECTED
+#   Exact comparison that prints a diff on failure.
+assert_equal() {
+  if [[ "$1" != "$2" ]]; then
+    echo "-- expected (-) vs actual (+):"
+    diff -u <(printf '%s\n' "$2") <(printf '%s\n' "$1") | tail -n +3
+    return 1
+  fi
+}

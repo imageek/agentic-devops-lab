@@ -20,6 +20,13 @@ kubeEtcd:
 kubeProxy:
   enabled: false
 
+# kind nodes run no NTP daemon (Docker Desktop keeps the VM clock right), so
+# the kernel reports "not synchronised" with a 0s offset and this alert fires
+# forever. NodeClockSkewDetected, which checks the actual offset, stays on.
+defaultRules:
+  disabled:
+    NodeClockNotSynchronising: true
+
 prometheus:
   prometheusSpec:
     # Pick up monitors and rules from any app in any namespace, not only the

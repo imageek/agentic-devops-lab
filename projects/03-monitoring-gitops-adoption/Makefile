@@ -3,8 +3,13 @@
 #
 #   make lint test   no cluster needed (CI runs these)
 #   make render ENV=staging|prod   print what Argo CD would deploy
-#   make up          TODO: install Argo CD + the monitoring apps on kind-lab
-#   make down        TODO: remove them from kind-lab
+#   make grafana-secret CONTEXT=kind-lab   once per cluster, before `up`
+#   make up          deploy to staging (kind-lab) through Argo CD, and wait
+#   make smoke       check the running staging stack
+#   make down        remove the stack from staging
+#
+# `up` makes Argo CD on kind-lab follow the current branch, which must be
+# pushed. Set GITOPS_REVISION to follow another one.
 #
 # Run every recipe line in bash with strict mode, same as the scripts.
 SHELL := bash
@@ -23,7 +28,7 @@ CRDS_CATALOG := https://raw.githubusercontent.com/datreeio/CRDs-catalog/d2e317b7
 ENV ?= staging
 
 # Targets are commands, not files, so always run them.
-.PHONY: lint test render up down
+.PHONY: lint test render grafana-secret up smoke down
 
 # ---------------------------------------------------------------- checks
 # Each linter is skipped when there's nothing for it to check yet.
@@ -56,8 +61,20 @@ render:
 	@scripts/render.sh $(ENV)
 
 # ---------------------------------------------------------------- lifecycle
-up:
-	@echo TODO: deploy to kind-lab
+# Grafana's admin password, kept out of Git. Run it yourself: it creates a
+# Secret, which is not something to hand to an agent.
+grafana-secret:
+	@[[ -n "$(CONTEXT)" ]] || { echo "usage: make grafana-secret CONTEXT=kind-lab|kind-multi" >&2; exit 2; }
+	@scripts/grafana-secret.sh $(CONTEXT)
 
+up:
+	@scripts/stack.sh up staging
+
+# Needs the running stack, so it's separate from test.
+smoke:
+	@bats tests/smoke
+
+# Removes the stack only. kind-lab, its Argo CD (shared with project 01) and
+# the monitoring namespace with its grafana-admin Secret all stay.
 down:
-	@echo TODO: tear down from kind-lab
+	@scripts/stack.sh down staging

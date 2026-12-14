@@ -25,3 +25,15 @@ $values is the Git source with `ref: values`.
   targetRevision: {{ .Values.revision }}
   ref: values
 {{- end -}}
+
+{{/*
+Staging only: Argo CD's resources finalizer, so deleting the Application (or
+the root one above it) deletes everything it deployed. Prod has none, so
+removing an app there can never take its PVCs with it.
+*/}}
+{{- define "monitoring-apps.finalizers" -}}
+{{- if eq (include "monitoring-apps.env" .) "staging" -}}
+finalizers:
+  - resources-finalizer.argocd.argoproj.io
+{{- end -}}
+{{- end -}}
