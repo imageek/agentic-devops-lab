@@ -7,8 +7,9 @@
 #       it's missing, apply the root application, and wait until every app is
 #       Synced and Healthy. Safe to re-run.
 # down: delete the root application. In staging, Argo CD then deletes the
-#       stack (CRDs included). The monitoring namespace and its grafana-admin
-#       Secret stay, so `up` works again without a new password.
+#       stack. The Prometheus operator CRDs stay (Argo CD doesn't track them for
+#       the cascade), as do the monitoring namespace and its grafana-admin
+#       Secret, so `up` works again without a new password.
 #
 # Environments, fixed here so nothing else can be targeted:
 #   staging  kind-lab    follows GITOPS_REVISION (default: the current branch)
