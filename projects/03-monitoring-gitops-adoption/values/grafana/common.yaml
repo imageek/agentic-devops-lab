@@ -1,0 +1,31 @@
+---
+# Grafana (grafana-community chart), every environment.
+
+admin:
+  # Created outside Git when the cluster is bootstrapped, so the password is
+  # never in this repo. The chart's default, a random password generated at
+  # render time, would change on every Argo CD sync.
+  existingSecret: grafana-admin
+  userKey: admin-user
+  passwordKey: admin-password
+
+# Dashboards and datasources are ConfigMaps (kube-prometheus-stack's, or any
+# other app's), loaded by these sidecars, so nothing is set up by hand.
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: ALL
+  datasources:
+    enabled: true
+    label: grafana_datasource
+    labelValue: "1"
+
+# Let Prometheus scrape Grafana itself.
+serviceMonitor:
+  enabled: true
+
+# A `helm test` Pod. Argo CD never runs it, so don't ship it.
+testFramework:
+  enabled: false

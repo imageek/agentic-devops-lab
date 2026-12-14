@@ -1,0 +1,5 @@
+---
+# kube-prometheus-stack, staging (kind-lab): throwaway, no persistence.
+prometheus:
+  prometheusSpec:
+    retention: 1d

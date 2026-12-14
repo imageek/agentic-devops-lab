@@ -1,0 +1,12 @@
+---
+# Grafana, prod (kind-multi): users, preferences and annotations kept on a PVC.
+persistence:
+  enabled: true
+  type: pvc
+  storageClassName: standard
+  size: 1Gi
+
+# The PVC is ReadWriteOnce on a node-local volume, so the new pod can't mount
+# it until the old one is gone.
+deploymentStrategy:
+  type: Recreate

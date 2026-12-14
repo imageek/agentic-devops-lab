@@ -1,0 +1,31 @@
+---
+# kube-prometheus-stack, every environment.
+
+# Grafana runs from its own chart (values/grafana/). This chart still ships
+# its dashboards and the Prometheus datasource as ConfigMaps, which Grafana's
+# sidecars load.
+grafana:
+  enabled: false
+  forceDeployDashboards: true
+  forceDeployDatasources: true
+
+# kind binds these to 127.0.0.1 on the nodes, so Prometheus can't scrape them:
+# their targets would stay down, and their alerts firing, forever.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    # Pick up monitors and rules from any app in any namespace, not only the
+    # ones labelled for this release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false

@@ -1,0 +1,17 @@
+---
+# Which environment's values files the apps use: staging or prod.
+# The root application sets it (kind-lab is staging, kind-multi is prod).
+env: ""
+
+# Where Argo CD reads the values files from. The root application overrides
+# revision, so staging can follow the branch under test and prod follows main.
+repoURL: https://github.com/imageek/agentic-devops-lab.git
+revision: main
+path: projects/03-monitoring-gitops-adoption
+
+# Upstream chart versions. Bumping one is a change like any other: it goes
+# through a PR (staging), then merges to main (prod).
+charts:
+  kubePrometheusStack: 96.2.1
+  # Moved from grafana/helm-charts, which stopped at 10.5.15.
+  grafana: 15.0.0

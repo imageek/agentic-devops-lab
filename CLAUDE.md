@@ -21,4 +21,8 @@ Monorepo of self-contained DevOps projects, built with Claude Code. Doubles as a
 ## Workflow
 - Branch per project or feature: `feat/NN-short-name`. PR into main via `gh pr create`; CI must pass.
 - Local k8s: `kind create cluster --name lab` (Docker Desktop must be running).
-- Always pass --context explicitly (kind-lab for lab work). Never touch kind-multi unless I ask; it's my personal monitoring cluster.
+- Always pass --context explicitly. Two environments, both owned by Claude:
+  - kind-lab is dev/staging: create, change and delete freely. Every change lands here first.
+  - kind-multi is prod (my monitoring stack, deployed by Argo CD from main): deploy, upgrade, sync and
+    change it without asking. Still confirm first before anything that loses data: deleting namespaces,
+    CRDs or PVCs, `helm uninstall`, or deleting the cluster.
