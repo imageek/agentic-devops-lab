@@ -78,9 +78,16 @@ targets_down() {
   eventually "targets" targets_down
 }
 
-@test "Prometheus scrapes Grafana, through Grafana's own chart's ServiceMonitor" {
+grafana_target_up() {
   raw "$PROM/api/v1/targets?state=active" |
     jq -e '[.data.activeTargets[] | select(.labels.job == "grafana" and .health == "up")] | length == 1'
+}
+
+@test "Prometheus scrapes Grafana, through Grafana's own chart's ServiceMonitor" {
+  # Retried: on a fresh cluster Prometheus finds the target a little after
+  # the apps turn Healthy (seen in CI). Until then "every target is up" above
+  # passes without it, so this is what proves it's there.
+  eventually "grafana target" grafana_target_up
 }
 
 @test "no alert is firing but Watchdog (the always-on heartbeat)" {
