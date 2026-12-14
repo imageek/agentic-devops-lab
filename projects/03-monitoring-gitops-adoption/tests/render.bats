@@ -117,3 +117,12 @@ setup() {
   assert_jq "$STAGING" '[kind("Application") | .metadata.finalizers] | all(. == ["resources-finalizer.argocd.argoproj.io"])'
   assert_jq "$PROD" '[kind("Application") | .metadata.finalizers] | all(. == null)'
 }
+
+# ---------------------------------------------------------------- alerts
+
+@test "the kind clock false positive is off, but real clock skew still alerts" {
+  # Found by the staging smoke test: kind nodes run no NTP daemon.
+  local alerts='[kind("PrometheusRule") | .spec.groups[].rules[] | .alert // empty]'
+  assert_jq "$PROD" "$alerts | index(\"NodeClockNotSynchronising\") == null"
+  assert_jq "$PROD" "$alerts | index(\"NodeClockSkewDetected\") != null"
+}
