@@ -16,6 +16,7 @@ must pass lint and tests in CI before it merges.
 |---|---|---|---|
 | 01 | [kind-gitops-bootstrap](projects/01-kind-gitops-bootstrap/) | Helm, Ansible, Argo CD, kind, Bash | Done |
 | 02 | [bash-toolkit](projects/02-bash-toolkit/) | Bash, bats, Make, pre-commit | Done |
+| 03 | [monitoring-gitops-adoption](projects/03-monitoring-gitops-adoption/) | Argo CD, Helm, kube-prometheus-stack, kind | In progress |
 
 What's next: [learning path](docs/learning-path.md).
 
