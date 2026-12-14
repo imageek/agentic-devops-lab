@@ -27,6 +27,9 @@ $(error could not read the kindest/node version from kind-config.yaml)
 endif
 # Run kubeconform from its pinned image, so it needn't be installed locally.
 KUBECONFORM := docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0
+# Schemas for custom resources (Argo CD's Application), from the community
+# CRDs-catalog, pinned to a commit. Bump the SHA to pick up newer schemas.
+CRDS_CATALOG := https://raw.githubusercontent.com/datreeio/CRDs-catalog/d2e317b7e8745be8edec578f8fab731be1a4a345
 
 # Targets are commands, not files, so always run them.
 .PHONY: lint test e2e smoke up down
@@ -47,8 +50,10 @@ lint: $(COLLECTIONS_STAMP)
 	@find . -name .collections -prune -o -name Chart.yaml -exec dirname {} \; | while read -r chart; do helm lint "$$chart"; done
 	@ansible-lint ansible
 
-# No cluster needed. Argo CD Applications have no bundled schema, so kubeconform
-# skips them; their schema is only checked by the API server on a live cluster.
+# No cluster needed. kubeconform checks built-in kinds against the Kubernetes
+# schema and custom resources against CRDS_CATALOG. There's no
+# -ignore-missing-schemas, so a kind with no schema fails instead of being
+# skipped.
 # Order: playbook syntax, then the bats suites in tests/ (bats doesn't descend
 # into tests/smoke/, which needs a cluster), then render both charts and
 # validate the manifests.
@@ -57,7 +62,10 @@ test: $(COLLECTIONS_STAMP)
 	@command -v bats >/dev/null || { echo "bats not found: brew install bats-core" >&2; exit 1; }
 	@ansible-playbook -i ansible/inventory.yml ansible/bootstrap.yml --syntax-check
 	@bats tests
-	@for chart in charts/*/; do helm template test "$$chart"; done | $(KUBECONFORM) -strict -summary -ignore-missing-schemas -kubernetes-version $(KUBERNETES_VERSION)
+	@for chart in charts/*/; do helm template test "$$chart"; done | $(KUBECONFORM) -strict -summary \
+	  -kubernetes-version $(KUBERNETES_VERSION) \
+	  -schema-location default \
+	  -schema-location '$(CRDS_CATALOG)/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
 # Installs the hello chart from this tree into kind-lab (release and namespace
 # hello-e2e, beside Argo CD's hello) and tests the running pods. CI runs it on

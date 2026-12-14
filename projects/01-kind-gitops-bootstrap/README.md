@@ -67,13 +67,13 @@ run on every PR, before the merge, and CI must pass for a PR to merge.
 | Suite | Runs in | Checks | Stops |
 |---|---|---|---|
 | `tests/charts.bats` | `make test`, CI | The rendered hello and apps charts: non-root, seccomp, no privilege escalation, dropped capabilities, read-only page, requests and limits, probes, a pinned image tag, multi-line messages, checksum-driven rollouts, and the hello Application's revision, path and sync policy | a bad chart before Argo CD sees it |
-| kubeconform | `make test`, CI | Every rendered manifest against the Kubernetes schema | invalid manifests |
+| kubeconform | `make test`, CI | Every rendered manifest against a schema: the Kubernetes one for built-in kinds, and a pinned [CRDs-catalog](https://github.com/datreeio/CRDs-catalog) commit for Argo CD's Application. A kind with no schema fails rather than being skipped | invalid manifests, such as a misspelt `syncPolicy` field |
 | `tests/cluster.bats` | `make test`, CI | `scripts/cluster.sh` with fake `kind` and `kubectl`: only ever `kind-lab`, context restored, idempotent | a script that could touch another cluster |
 | `tests/playbook_guard.bats` | `make test`, CI | The playbook refuses any context but `kind-lab` | the same, for Ansible |
 | `tests/e2e/hello.bats` | `make e2e`, CI (job `e2e-01`, a throwaway kind cluster) | Installs the hello chart from the PR with Helm, then: Available, no restarts, a non-root user inside the pod, the exact page through the Service, and a new message rolling out new pods that serve it | a chart that renders but won't run |
 | `tests/smoke/smoke.bats` | `make smoke` | Argo CD apps Synced/Healthy at the expected revision, and hello serves exactly the page its chart renders | a deploy that didn't land |
 
-`make test` needs Docker and network access for the yq and kubeconform images, but no cluster.
+`make test` needs Docker and network access, for the yq and kubeconform images and the schemas, but no cluster.
 `make e2e` uses its own release and namespace, so on `kind-lab` it runs beside Argo CD's `hello` without
 touching it, and cleans up after itself (`E2E_KEEP=1` leaves it running for debugging).
 
@@ -125,6 +125,11 @@ Moved to bats, for what this project deploys:
   Deliberate bugs: a missing image tag and a fixed checksum were caught. A writable page mount wasn't,
   because Kubernetes mounts ConfigMap volumes read-only whatever the chart says. That live check was
   dropped as one that could never fail; `charts.bats` guards the chart's setting.
+- **The Application gets a schema check too:** I asked whether the charts were render-checked before
+  install. They were, but kubeconform skipped the Argo CD Application, since it has no built-in schema for
+  it, so a typo such as `automatd:` would have gone through. It now validates the Application against a
+  pinned CRDs-catalog schema, and fails on any kind it has no schema for. Deliberate bugs: a misspelt
+  field, a string where a boolean belongs, and a misspelt kind were each caught.
 
 ## In production I'd add
 This is a single-user lab. For a real platform team, I'd add:
