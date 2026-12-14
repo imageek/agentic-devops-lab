@@ -26,6 +26,13 @@ sidecar:
 serviceMonitor:
   enabled: true
 
+grafana.ini:
+  metrics:
+    # Refresh the grafana_stat_totals_* metrics (dashboards, datasources,
+    # users) every minute instead of every 30, so Prometheus has current
+    # counts. The smoke test reads them; cheap at this size.
+    total_stats_collector_interval_seconds: 60
+
 # A `helm test` Pod. Argo CD never runs it, so don't ship it.
 testFramework:
   enabled: false
