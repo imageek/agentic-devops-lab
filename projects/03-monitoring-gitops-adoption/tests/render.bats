@@ -108,3 +108,12 @@ setup() {
   assert_jq "$STAGING" '[kind("PersistentVolumeClaim")] | length == 0'
   assert_jq "$STAGING" '[kind("Prometheus", "Alertmanager") | .spec.storage] | all(. == null)'
 }
+
+# ---------------------------------------------------------------- teardown
+
+@test "only staging apps delete their resources when the app is deleted" {
+  # Argo CD's resources finalizer cascades a delete. In prod, removing an app
+  # must never take its PVCs with it.
+  assert_jq "$STAGING" '[kind("Application") | .metadata.finalizers] | all(. == ["resources-finalizer.argocd.argoproj.io"])'
+  assert_jq "$PROD" '[kind("Application") | .metadata.finalizers] | all(. == null)'
+}

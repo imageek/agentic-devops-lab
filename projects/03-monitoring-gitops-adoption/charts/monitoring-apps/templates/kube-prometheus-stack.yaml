@@ -3,6 +3,7 @@ kind: Application
 metadata:
   name: kube-prometheus-stack
   namespace: {{ .Release.Namespace }}
+  {{- with include "monitoring-apps.finalizers" . }}{{ . | nindent 2 }}{{ end }}
 spec:
   project: default
   sources:
