@@ -87,6 +87,10 @@ From `projects/03-monitoring-gitops-adoption/`:
 | `make render ENV=prod` | Print exactly what Argo CD would deploy to an environment |
 | `make lint test` | Everything that needs no cluster |
 
+> [!NOTE]
+> Staging follows whatever branch the last `make up` named. After its PR merges, point staging back at
+> main, or it breaks once the branch is deleted: `make up GITOPS_REVISION=main`.
+
 ## Argo CD
 
 ```sh

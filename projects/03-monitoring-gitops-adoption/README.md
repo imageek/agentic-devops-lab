@@ -114,6 +114,11 @@ These checks go through the API server's service proxy, with no port-forward and
 
 The alert check found a kind-only false positive (`NodeClockNotSynchronising`), now disabled.
 
+CI runs the same thing on every PR (job `e2e-03` in `.github/workflows/ci.yml`): a throwaway kind
+cluster, the Grafana Secret, `make up` following the PR's branch, then `make smoke`. It also counts each
+app's Argo CD syncs and warns if any synced more than once on the fresh cluster. If a run fails, Argo CD's
+state, events, controller logs and kind's logs are uploaded as the `diagnostics-e2e-03` artifact.
+
 ## Teardown
 ```sh
 make down
@@ -156,4 +161,6 @@ Prod apps have no finalizer: deleting one there leaves its resources and PVCs in
 - **Smoke tests found real problems:** Grafana's dashboard stat only refreshed every 30 minutes
   (now 60s), and `NodeClockNotSynchronising` fires forever on kind. Two SIGPIPE races under
   `pipefail` were fixed along the way; shellcheck (SC2337) caught one of them.
-- TODO: milestones 3–5.
+- **Milestone 3, CI:** `e2e-03` deploys every PR's branch through Argo CD on a throwaway cluster, so
+  merging (which deploys prod) only happens after the same change ran in a staging-like cluster.
+- TODO: milestones 4–5.
