@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create Grafana's admin credentials on one cluster, outside Git.
 #
-#   scripts/grafana-secret.sh kind-lab|kind-multi
+#   scripts/grafana-secret.sh kind-mon-staging|kind-multi
 #
 # Creates the monitoring namespace if needed, then the grafana-admin Secret
 # (user admin, random 32-hex-character password) unless it already exists. The
@@ -13,7 +13,7 @@ readonly NAMESPACE=monitoring
 readonly SECRET=grafana-admin
 
 usage() {
-  echo "usage: ${0##*/} kind-lab|kind-multi" >&2
+  echo "usage: ${0##*/} kind-mon-staging|kind-multi" >&2
   exit 2
 }
 
@@ -25,7 +25,7 @@ random_password() {
 
 main() {
   [[ $# -eq 1 ]] || usage
-  case $1 in kind-lab | kind-multi) ;; *) usage ;; esac
+  case $1 in kind-mon-staging | kind-multi) ;; *) usage ;; esac
   local context=$1
   local -a kc=(kubectl --context "$context")
 

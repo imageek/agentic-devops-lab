@@ -1,6 +1,7 @@
 ---
 # Which environment's values files the apps use: staging or prod.
-# The root application sets it (kind-lab is staging, kind-multi is prod).
+# The root application sets it: kind-mon-staging is staging, kind-multi
+# is prod.
 env: ""
 
 # Where Argo CD reads the values files from. The root application overrides

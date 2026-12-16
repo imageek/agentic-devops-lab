@@ -1,17 +1,28 @@
 #!/usr/bin/env bats
-# Smoke test for the running staging stack (`make smoke`), after `make up`.
+# Smoke test for a running stack (`make smoke [ENV=prod]`), after `make up`.
 # Everything goes through the API server's service proxy, so there's no
 # port-forward to manage and no Grafana login needed.
 #
+# SMOKE_CONTEXT: the cluster (default kind-mon-staging; make sets it from ENV).
 # GITOPS_REVISION: the branch Argo CD should be on (default: the current one).
 # SMOKE_TIMEOUT: seconds to wait for things that settle (default 300).
+# Waits report progress as "# ..." lines while they run.
 #
 # Lives in tests/smoke/ because `bats tests` doesn't descend into subfolders,
 # so `make test` stays cluster-free.
 
-readonly CONTEXT=kind-lab
+readonly CONTEXT=${SMOKE_CONTEXT:-kind-mon-staging}
 readonly PROM=/api/v1/namespaces/monitoring/services/kube-prometheus-stack-prometheus:http-web/proxy
 readonly GRAFANA=/api/v1/namespaces/monitoring/services/grafana:service/proxy
+
+# Once, before any test: with no root app there's nothing to wait for, so
+# fail now instead of letting every test time out.
+setup_file() {
+  kubectl --context "$CONTEXT" -n argocd get application monitoring >/dev/null || {
+    echo "no root application on $CONTEXT: run make up first" >&2
+    return 1
+  }
+}
 
 setup() {
   load ../test_helper
@@ -22,15 +33,22 @@ setup() {
 raw() { kubectl --context "$CONTEXT" get --raw "$1"; }
 
 # eventually DESCRIPTION COMMAND...: retry COMMAND every 5s until it succeeds
-# or SMOKE_TIMEOUT runs out. Prints COMMAND's last output on failure.
+# or SMOKE_TIMEOUT runs out. Prints COMMAND's last output on failure, and a
+# progress line every 30s while waiting (fd 3 goes straight to the terminal;
+# bats otherwise prints nothing until a test ends).
 eventually() {
-  local what=$1 out deadline=$((SECONDS + TIMEOUT_SECONDS))
+  local what=$1 out start=$SECONDS next_note=$((SECONDS + 30))
+  local deadline=$((SECONDS + TIMEOUT_SECONDS))
   shift
   until out=$("$@" 2>&1); do
     if ((SECONDS >= deadline)); then
       echo "$what: still failing after ${TIMEOUT_SECONDS}s"
       echo "$out"
       return 1
+    fi
+    if ((SECONDS >= next_note)); then
+      echo "# waiting for $what ($((SECONDS - start))s of ${TIMEOUT_SECONDS}s): ${out%%$'\n'*}" >&3
+      next_note=$((SECONDS + 30))
     fi
     sleep 5
   done
