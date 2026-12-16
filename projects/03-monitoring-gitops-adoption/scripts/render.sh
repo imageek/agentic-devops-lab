@@ -16,7 +16,7 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(git -C "$PROJECT_DIR" rev-parse --show-toplevel)"
 CHART_CACHE="$PROJECT_DIR/.charts"
 YQ_IMAGE=mikefarah/yq:4.54.3
-# The Kubernetes version Helm renders for: kind-lab and kind-multi both run it.
+# The Kubernetes version Helm renders for: both clusters run it.
 KUBE_VERSION="${KUBE_VERSION:-1.37.0}"
 
 usage() {

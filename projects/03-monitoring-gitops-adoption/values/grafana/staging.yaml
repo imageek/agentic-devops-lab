@@ -1,3 +1,4 @@
 ---
-# Grafana, staging (kind-lab): throwaway, chart defaults (no persistence).
+# Grafana, staging (kind-mon-staging): throwaway, chart defaults
+# (no persistence).
 {}
