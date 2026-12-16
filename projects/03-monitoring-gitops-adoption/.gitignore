@@ -1,2 +1,6 @@
 # Charts pulled by scripts/render.sh, cached between test runs.
 .charts/
+# Terraform state and the kubeconfig copy the kind provider writes next to it
+# (<cluster>-config). Both hold the cluster admin key. *.tfstate and .terraform/
+# are already ignored at the repo root.
+terraform/**/*-config
